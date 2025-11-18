@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Company Dashboard - Main</title>
+  <style>
+    :root{--bg:#f6f8fb;--card:#ffffff;--muted:#7b8199;--accent:#2563eb}
+    *{box-sizing:border-box}
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;margin:0;background:var(--bg);color:#102a43}
+    .container{max-width:1200px;margin:28px auto;padding:20px}
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+    .brand{display:flex;gap:16px;align-items:center}
+    .logo{width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,#3b82f6,#06b6d4);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+    h1{font-size:20px;margin:0}
+    .sub{color:var(--muted);font-size:13px}
+
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+    .card{background:var(--card);border-radius:10px;padding:16px;box-shadow:0 1px 4px rgba(16,42,67,0.06)}
+
+    /* Stats */
+    .stats{grid-column:span 8;display:flex;gap:12px}
+    .stat{flex:1;padding:16px;border-radius:10px;background:linear-gradient(180deg,#fff,#fbfdff);display:flex;flex-direction:column}
+    .stat .n{font-size:20px;font-weight:700}
+    .stat .t{font-size:13px;color:var(--muted)}
+
+    /* Sidebar */
+    .sidebar{grid-column:span 4}
+
+    /* Recent applications */
+    .recent{grid-column:span 8}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:10px;text-align:left;border-bottom:1px solid #eef2f6;font-size:14px}
+    th{font-size:13px;color:var(--muted)}
+
+    /* Actions */
+    .actions{display:flex;gap:10px;flex-wrap:wrap}
+    .btn{background:var(--accent);color:#fff;padding:10px 14px;border-radius:8px;text-decoration:none;font-weight:600;display:inline-block}
+    .btn.ghost{background:transparent;border:1px solid #e3eefc;color:var(--accent)}
+
+    /* Cards sizing */
+    .wide{grid-column:span 12}
+    .two-col{grid-column:span 6}
+
+    /* Responsive */
+    @media (max-width:900px){
+      .stats{grid-column:span 12;flex-direction:column}
+      .recent,.sidebar{grid-column:span 12}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">AC</div>
+        <div>
+          <h1>ACME Hiring — Company Dashboard</h1>
+          <div class="sub">Welcome back — manage jobs, students, and events from here</div>
+        </div>
+      </div>
+      <nav style="display:flex;gap:10px;align-items:center">
+        <a class="btn" href="company_profile.html">Company Profile</a>
+        <a class="btn" href="student_database.html">Student Database</a>
+        <a class="btn" href="post_job.html">Post Job/Event</a>
+        <a class="btn ghost" href="manage_jobs.html" style="color:var(--accent);">Manage Jobs/Events</a>
+      </nav>
+    </header>
+
+    <section class="grid" style="align-items:start">
+      <!-- Quick stats -->
+      <div class="card stats">
+        <div class="stat">
+          <div class="n">128</div>
+          <div class="t">Jobs posted</div>
+        </div>
+        <div class="stat">
+          <div class="n">3,412</div>
+          <div class="t">Applications received</div>
+        </div>
+        <div class="stat">
+          <div class="n">412</div>
+          <div class="t">Students shortlisted</div>
+        </div>
+        <div class="stat">
+          <div class="n">24</div>
+          <div class="t">Events conducted</div>
+        </div>
+      </div>
+
+      <!-- Sidebar: upcoming events & quick actions -->
+      <aside class="card sidebar">
+        <h3 style="margin-top:0">Upcoming events</h3>
+        <ul style="padding-left:18px;color:var(--muted);margin-top:8px">
+          <li><strong>Campus Hackathon</strong> — Dec 03, 2025</li>
+          <li><strong>On-campus Drives</strong> — Dec 12, 2025</li>
+          <li><strong>Webinar: Hiring Trends</strong> — Jan 10, 2026</li>
+        </ul>
+
+        <hr style="margin:14px 0;border:none;border-top:1px solid #eef2f6"/>
+        <h4 style="margin:0 0 8px 0">Quick actions</h4>
+        <div class="actions">
+          <a class="btn" href="post_job.html">Post Job</a>
+          <a class="btn" href="post_job.html?type=event">Create Event</a>
+          <a class="btn ghost" href="student_database.html">Search Students</a>
+          <a class="btn ghost" href="manage_jobs.html">View Analytics</a>
+        </div>
+      </aside>
+
+      <!-- Recent applications -->
+      <section class="card recent" style="margin-top:8px">
+        <h3 style="margin-top:0">Recent applications</h3>
+        <table>
+          <thead>
+            <tr><th>Student</th><th>Position</th><th>College</th><th>Applied</th><th>Action</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Aisha Rao</td><td>Frontend Intern</td><td>IIT Bombay</td><td>2 days ago</td><td><a href="student_detail.html?student=1001">View</a></td></tr>
+            <tr><td>Rohit Mehra</td><td>Data Analyst</td><td>IIIT Hyderabad</td><td>3 days ago</td><td><a href="student_detail.html?student=1002">View</a></td></tr>
+            <tr><td>Priya Singh</td><td>DevOps Intern</td><td>BITS Pilani</td><td>5 days ago</td><td><a href="student_detail.html?student=1003">View</a></td></tr>
+          </tbody>
+        </table>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+          <div class="sub">Showing 3 of 3,412 applications</div>
+          <div>
+            <a class="btn ghost" href="student_database.html">Manage Applications</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Analytics / shortcuts -->
+      <div class="card two-col" style="margin-top:12px">
+        <h4 style="margin:0">Shortcuts & Insights</h4>
+        <p class="sub" style="margin-top:8px">Quick links to commonly-used pages and a snapshot of job analytics.</p>
+        <ul style="margin-top:8px;padding-left:18px;color:var(--muted)">
+          <li><a href="manage_jobs.html">All Jobs (Active / Closed / Drafts)</a></li>
+          <li><a href="student_database.html">Advanced Student Search</a></li>
+          <li><a href="company_profile.html">Edit Company Profile</a></li>
+        </ul>
+      </div>
+
+      <div class="card two-col" style="margin-top:12px">
+        <h4 style="margin:0">Latest metrics</h4>
+        <div style="display:flex;gap:12px;margin-top:12px">
+          <div style="flex:1">
+            <div style="font-size:20px;font-weight:700">74%</div>
+            <div class="sub">Application to interview rate</div>
+          </div>
+          <div style="flex:1">
+            <div style="font-size:20px;font-weight:700">12 days</div>
+            <div class="sub">Avg time to shortlist</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer wide -->
+      <footer class="card wide" style="text-align:center;margin-top:16px">
+        <small class="sub">Need custom flows (resume parsing, plagiarism check, mock interview)? Visit the Manage Jobs/Events page to enable integrations.</small>
+      </footer>
+    </section>
+  </div>
+  <script>
+    // Example JS interactions
+    console.log('Dashboard Loaded');
+
+    // Highlight row on hover
+    document.querySelectorAll('tbody tr').forEach(row => {
+      row.addEventListener('mouseenter', () => row.style.background = '#f0f4ff');
+      row.addEventListener('mouseleave', () => row.style.background = 'transparent');
+    });
+
+    // Quick stats animation
+    document.querySelectorAll('.stat .n').forEach(el => {
+      const target = +el.textContent.replace(/,/g, '');
+      let count = 0;
+      const step = Math.ceil(target / 60);
+      const animate = () => {
+        count += step;
+        if (count >= target) { el.textContent = target.toLocaleString(); return; }
+        el.textContent = count.toLocaleString();
+        requestAnimationFrame(animate);
+      };
+      animate();
+    });
+  </script>
+</body>
+</html>

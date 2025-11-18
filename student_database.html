@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Student Database - ACME Hiring</title>
+  <style>
+    :root{--bg:#f6f8fb;--card:#ffffff;--muted:#7b8199;--accent:#2563eb;--error:#dc2626;--success:#16a34a;--warning:#ea580c}
+    *{box-sizing:border-box}
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;margin:0;background:var(--bg);color:#102a43}
+    .container{max-width:1400px;margin:28px auto;padding:20px}
+    
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+    .brand{display:flex;gap:16px;align-items:center}
+    .logo{width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,#3b82f6,#06b6d4);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+    h1{font-size:20px;margin:0}
+    .sub{color:var(--muted);font-size:13px}
+    
+    nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .btn{background:var(--accent);color:#fff;padding:10px 14px;border-radius:8px;text-decoration:none;font-weight:600;display:inline-block;border:none;cursor:pointer;font-size:14px}
+    .btn:hover{opacity:0.9}
+    .btn.ghost{background:transparent;border:1px solid #e3eefc;color:var(--accent)}
+    .btn.ghost:hover{background:#f0f4ff}
+    .btn.success{background:var(--success)}
+    .btn.small{padding:6px 10px;font-size:12px}
+    .btn:disabled{opacity:0.5;cursor:not-allowed}
+    
+    .controls{display:flex;gap:12px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
+    .view-toggle{display:flex;gap:4px;border:1px solid #e3eefc;border-radius:8px;padding:4px}
+    .view-toggle button{background:transparent;border:none;padding:6px 12px;cursor:pointer;font-size:12px;color:var(--muted);border-radius:4px}
+    .view-toggle button.active{background:var(--accent);color:#fff}
+    
+    .search-box{flex:1;min-width:200px;position:relative}
+    .search-box input{width:100%;padding:10px 12px 10px 36px;border:1px solid #e3eefc;border-radius:8px;font-size:14px}
+    .search-box input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,0.1)}
+    .search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted)}
+    
+    .filters-container{background:var(--card);border-radius:10px;padding:16px;margin-bottom:16px;box-shadow:0 1px 4px rgba(16,42,67,0.06)}
+    .filters-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:12px}
+    .filter-group{display:flex;flex-direction:column;gap:6px}
+    .filter-group label{font-size:12px;font-weight:600;color:#102a43}
+    .filter-group select,.filter-group input{padding:8px 10px;border:1px solid #e3eefc;border-radius:6px;font-size:13px}
+    .filter-group select:focus,.filter-group input:focus{outline:none;border-color:var(--accent)}
+    
+    .filter-actions{display:flex;gap:8px;flex-wrap:wrap}
+    
+    .card{background:var(--card);border-radius:10px;padding:16px;box-shadow:0 1px 4px rgba(16,42,67,0.06)}
+    
+    /* Table view */
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    thead{background:#fbfdff;border-bottom:2px solid #eef2f6}
+    th{padding:12px;text-align:left;font-weight:600;color:#102a43}
+    th input{margin:0}
+    td{padding:12px;border-bottom:1px solid #eef2f6}
+    tbody tr:hover{background:#fbfdff}
+    
+    .checkbox{width:18px;height:18px;cursor:pointer;accent-color:var(--accent)}
+    
+    .badge{display:inline-block;padding:4px 8px;border-radius:4px;font-size:11px;font-weight:600}
+    .badge.success{background:#dcfce7;color:#166534}
+    .badge.warning{background:#fef3c7;color:#92400e}
+    .badge.error{background:#fee2e2;color:#991b1b}
+    .badge.info{background:#dbeafe;color:#1e40af}
+    
+    .skill-tags{display:flex;gap:4px;flex-wrap:wrap}
+    .skill-tag{background:#e0e7ff;color:#3730a3;padding:2px 6px;border-radius:3px;font-size:11px}
+    
+    .actions{display:flex;gap:6px}
+    .actions a{color:var(--accent);text-decoration:none;font-size:12px;font-weight:600;padding:4px 8px;border-radius:4px}
+    .actions a:hover{background:#f0f4ff}
+    
+    /* Card view */
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+    .student-card{background:var(--card);border:1px solid #eef2f6;border-radius:10px;padding:16px;transition:all 0.3s}
+    .student-card:hover{box-shadow:0 4px 12px rgba(16,42,67,0.1)}
+    .student-card-header{display:flex;align-items:start;justify-content:space-between;margin-bottom:12px}
+    .student-name{font-weight:700;font-size:15px;color:#102a43}
+    .student-meta{font-size:12px;color:var(--muted);line-height:1.6;margin:8px 0}
+    .student-meta-row{display:flex;justify-content:space-between}
+    
+    /* Stats summary */
+    .stats-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+    .stat-box{background:var(--card);padding:12px;border-radius:8px;text-align:center;box-shadow:0 1px 4px rgba(16,42,67,0.06)}
+    .stat-number{font-size:24px;font-weight:700;color:var(--accent)}
+    .stat-label{font-size:12px;color:var(--muted);margin-top:4px}
+    
+    .pagination{display:flex;gap:4px;justify-content:center;margin-top:16px}
+    .pagination button{padding:6px 10px;border:1px solid #e3eefc;background:transparent;border-radius:4px;cursor:pointer;font-size:12px}
+    .pagination button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+    .pagination button:hover{background:#f0f4ff}
+    
+    .modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(16,42,67,0.5);z-index:1000;align-items:center;justify-content:center}
+    .modal.show{display:flex}
+    .modal-content{background:var(--card);border-radius:10px;padding:24px;max-width:600px;width:90%;max-height:80vh;overflow-y:auto}
+    .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+    .modal-header h2{margin:0}
+    .close-btn{background:none;border:none;font-size:24px;color:var(--muted);cursor:pointer}
+    
+    .empty-state{text-align:center;padding:40px 20px;color:var(--muted)}
+    .empty-state-icon{font-size:48px;margin-bottom:12px}
+    
+    .wide{grid-column:span 12}
+    
+    @media (max-width:900px){
+      .filters-grid{grid-template-columns:1fr}
+      .card-grid{grid-template-columns:1fr}
+      table{font-size:12px}
+      th,td{padding:8px}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">AC</div>
+        <div>
+          <h1>ACME Hiring — Student Database</h1>
+          <div class="sub">Search, filter, and manage student applications</div>
+        </div>
+      </div>
+      <nav>
+        <a class="btn ghost" href="companydashboard.html">← Back to Dashboard</a>
+        <a class="btn" href="post_job.html">Post Job/Event</a>
+      </nav>
+    </header>
+
+    <!-- Stats Summary -->
+    <div class="stats-summary">
+      <div class="stat-box">
+        <div class="stat-number" id="totalStudents">0</div>
+        <div class="stat-label">Total Students</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number" id="filteredCount">0</div>
+        <div class="stat-label">Matching Filters</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number" id="selectedCount">0</div>
+        <div class="stat-label">Selected</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number" id="avgCGPA">0.0</div>
+        <div class="stat-label">Avg CGPA</div>
+      </div>
+    </div>
+
+    <!-- Controls & Search -->
+    <div class="controls">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Search by name, email, college, skills..." />
+      </div>
+      <button class="btn ghost" onclick="toggleFilters()">⚙️ Filters</button>
+      <div class="view-toggle">
+        <button class="active" onclick="switchView('table')">📊 Table</button>
+        <button onclick="switchView('card')">📇 Card</button>
+      </div>
+    </div>
+
+    <!-- Filters Section -->
+    <div id="filtersPanel" class="filters-container" style="display:none">
+      <div class="filters-grid">
+        <div class="filter-group">
+          <label>College</label>
+          <select id="collegeFilter">
+            <option value="">All Colleges</option>
+            <option value="IIT Bombay">IIT Bombay</option>
+            <option value="IIT Delhi">IIT Delhi</option>
+            <option value="IIIT Hyderabad">IIIT Hyderabad</option>
+            <option value="BITS Pilani">BITS Pilani</option>
+            <option value="NIT Bangalore">NIT Bangalore</option>
+            <option value="DTU Delhi">DTU Delhi</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label>Branch</label>
+          <select id="branchFilter">
+            <option value="">All Branches</option>
+            <option value="CSE">Computer Science</option>
+            <option value="ECE">Electronics</option>
+            <option value="ME">Mechanical</option>
+            <option value="EE">Electrical</option>
+            <option value="IT">Information Technology</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label>Batch</label>
+          <select id="batchFilter">
+            <option value="">All Batches</option>
+            <option value="2024">2024</option>
+            <option value="2025">2025</option>
+            <option value="2026">2026</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label>Min CGPA</label>
+          <input type="number" id="cgpaFilter" placeholder="e.g., 7.0" min="0" max="10" step="0.1" />
+        </div>
+
+        <div class="filter-group">
+          <label>Skills (comma-separated)</label>
+          <input type="text" id="skillsFilter" placeholder="e.g., Python, React" />
+        </div>
+
+        <div class="filter-group">
+          <label>Age Range</label>
+          <select id="ageFilter">
+            <option value="">All Ages</option>
+            <option value="20-22">20-22</option>
+            <option value="22-24">22-24</option>
+            <option value="24-26">24-26</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="filter-actions">
+        <button class="btn small" onclick="applyFilters()">Apply Filters</button>
+        <button class="btn ghost small" onclick="resetFilters()">Reset All</button>
+      </div>
+    </div>
+
+    <!-- Bulk Actions -->
+    <div style="display:flex;gap:10px;margin-bottom:16px;align-items:center;flex-wrap:wrap">
+      <span id="selectionStatus" class="sub" style="display:none"></span>
+      <button class="btn success small" id="downloadBtn" onclick="downloadResumes()" style="display:none">
+        ⬇️ Download Selected Resumes
+      </button>
+      <button class="btn ghost small" id="emailBtn" onclick="emailStudents()" style="display:none">
+        ✉️ Email Selected
+      </button>
+      <button class="btn ghost small" id="clearSelectBtn" onclick="clearSelection()" style="display:none">
+        Clear Selection
+      </button>
+    </div>
+
+    <!-- Table View -->
+    <div id="tableView" class="card">
+      <table>
+        <thead>
+          <tr>
+            <th><input type="checkbox" id="selectAll" onchange="toggleSelectAll(this.checked)" /></th>
+            <th onclick="sortTable('name')">Name ↕️</th>
+            <th>Email</th>
+            <th>College</th>
+            <th>Branch</th>
+            <th>Batch</th>
+            <th onclick="sortTable('cgpa')">CGPA ↕️</th>
+            <th>Skills</th>
+            <th>Resume</th>
+            <th>Profile</th>
+            <th>Score</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="studentsTable"></tbody>
+      </table>
+    </div>
+
+    <!-- Card View -->
+    <div id="cardView" class="card-grid" style="display:none"></div>
+
+    <!-- Pagination -->
+    <div class="pagination" id="pagination"></div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="card" style="display:none;text-align:center;padding:40px">
+      <div class="empty-state-icon">📚</div>
+      <h3>No Students Found</h3>
+      <p class="sub">Try adjusting your filters or search terms</p>
+    </div>
+  </div>
+
+  <!-- Student Detail Modal -->
+  <div id="studentModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalTitle">Student Details</h2>
+        <button class="close-btn" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    // Sample student data
+    const sampleStudents = [
+      {
+        id: 1001,
+        name: "Aisha Rao",
+        email: "aisha.rao@iitb.ac.in",
+        college: "IIT Bombay",
+        branch: "CSE",
+        batch: 2024,
+        cgpa: 8.5,
+        age: 21,
+        skills: ["Python", "React", "SQL", "AWS"],
+        resume: "aisha_rao_resume.pdf",
+        portfolio: "github.com/aisharao",
+        resumeParsed: true,
+        projectVerified: true,
+        mockScore: 8.2,
+        interviewStatus: "Passed"
+      },
+      {
+        id: 1002,
+        name: "Rohit Mehra",
+        email: "rohit.mehra@iiit.ac.in",
+        college: "IIIT Hyderabad",
+        branch: "IT",
+        batch: 2025,
+        cgpa: 7.8,
+        age: 20,
+        skills: ["Java", "Spring Boot", "MongoDB", "Docker"],
+        resume: "rohit_mehra_resume.pdf",
+        portfolio: "github.com/rohitmehra",
+        resumeParsed: true,
+        projectVerified: true,
+        mockScore: 7.5,
+        interviewStatus: "Pending"
+      },
+      {
+        id: 1003,
+        name: "Priya Singh",
+        email: "priya.singh@bits.ac.in",
+        college: "BITS Pilani",
+        branch: "CSE",
+        batch: 2024,
+        cgpa: 8.9,
+        age: 21,
+        skills: ["Python", "ML", "TensorFlow", "Data Analysis"],
+        resume: "priya_singh_resume.pdf",
+        portfolio: "kaggle.com/priyasingh",
+        resumeParsed: true,
+        projectVerified: true,
+        mockScore: 8.8,
+        interviewStatus: "Passed"
+      },
+      {
+        id: 1004,
+        name: "Vikram Patel",
+        email: "vikram.patel@nit.ac.in",
+        college: "NIT Bangalore",
+        branch: "ECE",
+        batch: 2025,
+        cgpa: 7.2,
+        age: 20,
+        skills: ["C++", "Embedded Systems", "VHDL"],
+        resume: "vikram_patel_resume.pdf",
+        portfolio: "github.com/vikrampatel",
+        resumeParsed: false,
+        projectVerified: false,
+        mockScore: 6.8,
+        interviewStatus: "Not Started"
+      },
+      {
+        id: 1005,
+        name: "Ananya Gupta",
+        email: "ananya.gupta@iitd.ac.in",
+        college: "IIT Delhi",
+        branch: "CSE",
+        batch: 2024,
+        cgpa: 8.7,
+        age: 21,
+        skills: ["Node.js", "React", "PostgreSQL", "DevOps"],
+        resume: "ananya_gupta_resume.pdf",
+        portfolio: "github.com/ananyagupta",
+        resumeParsed: true,
+        projectVerified: true,
+        mockScore: 8.1,
+        interviewStatus: "Passed"
+      },
+      {
+        id: 1006,
+        name: "Arjun Kumar",
+        email: "arjun.kumar@dtu.ac.in",
+        college: "DTU Delhi",
+        branch: "ME",
+        batch: 2026,
+        cgpa: 7.5,
+        age: 19,
+        skills: ["CAD", "MATLAB", "Simulation"],
+        resume: "arjun_kumar_resume.pdf",
+        portfolio: "portfolio.arjun.com",
+        resumeParsed: true,
+        projectVerified: false,
+        mockScore: 7.0,
+        interviewStatus: "Pending"
+      }
+    ];
+
+    let allStudents = [...sampleStudents];
+    let filteredStudents = [...sampleStudents];
+    let selectedStudents = new Set();
+    let currentPage = 1;
+    const itemsPerPage = 10;
+    let currentView = 'table';
+    let sortField = 'name';
+    let sortAsc = true;
+
+    // Initialize
+    window.addEventListener('load', () => {
+      loadStoredData();
+      renderStudents();
+      updateStats();
+    });
+
+    function loadStoredData() {
+      const stored = localStorage.getItem('studentDatabase');
+      if (stored) {
+        try {
+          allStudents = JSON.parse(stored);
+          filteredStudents = [...allStudents];
+        } catch (e) {
+          console.error('Error loading stored data:', e);
+        }
+      }
+    }
+
+    function saveData() {
+      localStorage.setItem('studentDatabase', JSON.stringify(allStudents));
+    }
+
+    function toggleFilters() {
+      const panel = document.getElementById('filtersPanel');
+      panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function applyFilters() {
+      const college = document.getElementById('collegeFilter').value;
+      const branch = document.getElementById('branchFilter').value;
+      const batch = document.getElementById('batchFilter').value;
+      const cgpa = parseFloat(document.getElementById('cgpaFilter').value) || 0;
+      const skillsInput = document.getElementById('skillsFilter').value.toLowerCase();
+      const ageRange = document.getElementById('ageFilter').value;
+
+      filteredStudents = allStudents.filter(student => {
+        if (college && student.college !== college) return false;
+        if (branch && student.branch !== branch) return false;
+        if (batch && student.batch.toString() !== batch) return false;
+        if (cgpa > 0 && student.cgpa < cgpa) return false;
+        
+        if (skillsInput) {
+          const requiredSkills = skillsInput.split(',').map(s => s.trim().toLowerCase());
+          const hasAllSkills = requiredSkills.every(skill =>
+            student.skills.some(s => s.toLowerCase().includes(skill))
+          );
+          if (!hasAllSkills) return false;
+        }
+
+        if (ageRange) {
+          const [min, max] = ageRange.split('-').map(Number);
+          if (student.age < min || student.age > max) return false;
+        }
+
+        return true;
+      });
+
+      currentPage = 1;
+      renderStudents();
+      updateStats();
+    }
+
+    function resetFilters() {
+      document.getElementById('collegeFilter').value = '';
+      document.getElementById('branchFilter').value = '';
+      document.getElementById('batchFilter').value = '';
+      document.getElementById('cgpaFilter').value = '';
+      document.getElementById('skillsFilter').value = '';
+      document.getElementById('ageFilter').value = '';
+      
+      filteredStudents = [...allStudents];
+      currentPage = 1;
+      renderStudents();
+      updateStats();
+    }
+
+    document.getElementById('searchInput')?.addEventListener('input', (e) => {
+      const query = e.target.value.toLowerCase();
+      filteredStudents = allStudents.filter(student =>
+        student.name.toLowerCase().includes(query) ||
+        student.email.toLowerCase().includes(query) ||
+        student.college.toLowerCase().includes(query) ||
+        student.skills.some(s => s.toLowerCase().includes(query))
+      );
+      currentPage = 1;
+      renderStudents();
+      updateStats();
+    });
+
+    function switchView(view) {
+      currentView = view;
+      document.querySelectorAll('.view-toggle button').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+      
+      const tableView = document.getElementById('tableView');
+      const cardView = document.getElementById('cardView');
+      
+      if (view === 'table') {
+        tableView.style.display = 'block';
+        cardView.style.display = 'none';
+        renderTableView();
+      } else {
+        tableView.style.display = 'none';
+        cardView.style.display = 'grid';
+        renderCardView();
+      }
+    }
+
+    function sortTable(field) {
+      if (sortField === field) {
+        sortAsc = !sortAsc;
+      } else {
+        sortField = field;
+        sortAsc = true;
+      }
+
+      filteredStudents.sort((a, b) => {
+        let aVal = a[field];
+        let bVal = b[field];
+        
+        if (typeof aVal === 'string') {
+          aVal = aVal.toLowerCase();
+          bVal = bVal.toLowerCase();
+        }
+
+        if (aVal < bVal) return sortAsc ? -1 : 1;
+        if (aVal > bVal) return sortAsc ? 1 : -1;
+        return 0;
+      });
+
+      renderStudents();
+    }
+
+    function renderStudents() {
+      if (currentView === 'table') {
+        renderTableView();
+      } else {
+        renderCardView();
+      }
+    }
+
+    function renderTableView() {
+      const start = (currentPage - 1) * itemsPerPage;
+      const end = start + itemsPerPage;
+      const pageStudents = filteredStudents.slice(start, end);
+
+      const tbody = document.getElementById('studentsTable');
+      
+      if (pageStudents.length === 0) {
+        document.getElementById('emptyState').style.display = 'block';
+        document.getElementById('tableView').style.display = 'none';
+        return;
+      }
+
+      document.getElementById('emptyState').style.display = 'none';
+      document.getElementById('tableView').style.display = 'block';
+
+      tbody.innerHTML = pageStudents.map(student => `
+        <tr>
+          <td><input type="checkbox" class="checkbox student-checkbox" data-id="${student.id}" onchange="updateSelection()" /></td>
+          <td><strong>${student.name}</strong></td>
+          <td><a href="mailto:${student.email}" style="color:var(--accent);text-decoration:none">${student.email}</a></td>
+          <td>${student.college}</td>
+          <td>${student.branch}</td>
+          <td>${student.batch}</td>
+          <td><strong>${student.cgpa}</strong></td>
+          <td>
+            <div class="skill-tags">
+              ${student.skills.slice(0, 2).map(s => `<span class="skill-tag">${s}</span>`).join('')}
+              ${student.skills.length > 2 ? `<span class="skill-tag">+${student.skills.length - 2}</span>` : ''}
+            </div>
+          </td>
+          <td>
+            <a href="${student.resume}" target="_blank" style="color:var(--accent);text-decoration:none;font-weight:600">📄</a>
+            ${student.resumeParsed ? '<span class="badge success" title="Resume Parsed">✓</span>' : '<span class="badge error">✗</span>'}
+          </td>
+          <td>
+            <a href="${student.portfolio}" target="_blank" style="color:var(--accent);text-decoration:none;font-weight:600">🔗</a>
+            ${student.projectVerified ? '<span class="badge success" title="Verified">✓</span>' : '<span class="badge warning">?</span>'}
+          </td>
+          <td>
+            <div style="text-align:center">
+              <div style="font-weight:700;font-size:14px">${student.mockScore}</div>
+              <div style="font-size:11px;color:var(--muted)">${student.interviewStatus}</div>
+            </div>
+          </td>
+          <td>
+            <div class="actions">
+              <a href="#" onclick="viewStudentDetails(${student.id})">View</a>
+              <a href="#" onclick="contactStudent(${student.id})">Contact</a>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+      renderPagination();
+    }
+
+    function renderCardView() {
+      const start = (currentPage - 1) * itemsPerPage;
+      const end = start + itemsPerPage;
+      const pageStudents = filteredStudents.slice(start, end);
+
+      const cardView = document.getElementById('cardView');
+      
+      if (pageStudents.length === 0) {
+        document.getElementById('emptyState').style.display = 'block';
+        cardView.style.display = 'none';
+        return;
+      }
+
+      document.getElementById('emptyState').style.display = 'none';
+      cardView.style.display = 'grid';
+
+      cardView.innerHTML = pageStudents.map(student => `
+        <div class="student-card">
+          <div style="display:flex;gap:8px;align-items:start;margin-bottom:12px">
+            <input type="checkbox" class="checkbox student-checkbox" data-id="${student.id}" onchange="updateSelection()" />
+            <div style="flex:1">
+              <div class="student-name">${student.name}</div>
+              <div class="sub" style="margin:4px 0">${student.email}</div>
+            </div>
+          </div>
+          
+          <div class="student-meta">
+            <div><strong>${student.college}</strong></div>
+            <div>${student.branch} • Batch ${student.batch}</div>
+            <div style="margin-top:8px;display:flex;justify-content:space-between">
+              <span><strong>CGPA:</strong> ${student.cgpa}</span>
+              <span><strong>Age:</strong> ${student.age}</span>
+            </div>
+          </div>
+
+          <div style="margin:12px 0">
+            <div style="font-size:12px;margin-bottom:6px"><strong>Skills</strong></div>
+            <div class="skill-tags">
+              ${student.skills.map(s => `<span class="skill-tag">${s}</span>`).join('')}
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;margin:12px 0">
+            <span class="badge ${student.resumeParsed ? 'success' : 'error'}">Resume: ${student.resumeParsed ? '✓' : '✗'}</span>
+            <span class="badge ${student.projectVerified ? 'success' : 'warning'}">Project: ${student.projectVerified ? '✓' : '?'}</span>
+          </div>
+
+          <div style="text-align:center;padding:12px;background:#fbfdff;border-radius:6px;margin:12px 0">
+            <div style="font-size:18px;font-weight:700;color:var(--accent)">${student.mockScore}</div>
+            <div style="font-size:11px;color:var(--muted)">${student.interviewStatus}</div>
+          </div>
+
+          <div class="actions" style="text-align:center">
+            <a href="#" onclick="viewStudentDetails(${student.id})">View Full</a>
+            <a href="#" onclick="contactStudent(${student.id})">Contact</a>
+          </div>
+        </div>
+      `).join('');
+
+      renderPagination();
+    }
+
+    function renderPagination() {
+      const totalPages = Math.ceil(filteredStudents.length / itemsPerPage);
+      const pagination = document.getElementById('pagination');
+      
+      if (totalPages <= 1) {
+        pagination.innerHTML = '';
+        return;
+      }
+
+      let html = '';
+      for (let i = 1; i <= totalPages; i++) {
+        html += `<button ${i === currentPage ? 'class="active"' : ''} onclick="goToPage(${i})">${i}</button>`;
+      }
+      pagination.innerHTML = html;
+    }
+
+    function goToPage(page) {
+      currentPage = page;
+      renderStudents();
+      window.scrollTo(0, 0);
+    }
+
+    function updateStats() {
+      document.getElementById('totalStudents').textContent = allStudents.length;
+      document.getElementById('filteredCount').textContent = filteredStudents.length;
+      
+      const avgCgpa = filteredStudents.length > 0
+        ? (filteredStudents.reduce((sum, s) => sum + s.cgpa, 0) / filteredStudents.length).toFixed(2)
+        : 0;
+      document.getElementById('avgCGPA').textContent = avgCgpa;
+    }
+
+    function toggleSelectAll(checked) {
+      document.querySelectorAll('.student-checkbox').forEach(checkbox => {
+        checkbox.checked = checked;
+      });
+      updateSelection();
+    }
+
+    function updateSelection() {
+      selectedStudents.clear();
+      document.querySelectorAll('.student-checkbox:checked').forEach(checkbox => {
+        selectedStudents.add(parseInt(checkbox.dataset.id));
+      });
+
+      const count = selectedStudents.size;
+      const status = document.getElementById('selectionStatus');
+      const downloadBtn = document.getElementById('downloadBtn');
+      const emailBtn = document.getElementById('emailBtn');
+      const clearBtn = document.getElementById('clearSelectBtn');
+
+      if (count > 0) {
+        status.textContent = `${count} student${count !== 1 ? 's' : ''} selected`;
+        status.style.display = 'block';
+        downloadBtn.style.display = 'inline-block';
+        emailBtn.style.display = 'inline-block';
+        clearBtn.style.display = 'inline-block';
+      } else {
+        status.style.display = 'none';
+        downloadBtn.style.display = 'none';
+        emailBtn.style.display = 'none';
+        clearBtn.style.display = 'none';
+      }
+    }
+
+    function clearSelection() {
+      document.getElementById('selectAll').checked = false;
+      document.querySelectorAll('.student-checkbox').forEach(checkbox => {
+        checkbox.checked = false;
+      });
+      updateSelection();
+    }
+
+    function downloadResumes() {
+      const selected = allStudents.filter(s => selectedStudents.has(s.id));
+      if (selected.length === 0) {
+        alert('Please select students first');
+        return;
+      }
+
+      alert(`Downloading ${selected.length} resume(s):\n\n${selected.map(s => s.resume).join('\n')}`);
+      // In a real app, this would trigger actual download
+    }
+
+    function emailStudents() {
+      const selected = allStudents.filter(s => selectedStudents.has(s.id));
+      if (selected.length === 0) {
+        alert('Please select students first');
+        return;
+      }
+
+      const emails = selected.map(s => s.email).join(', ');
+      window.location.href = `mailto:${emails}`;
+    }
+
+    function viewStudentDetails(studentId) {
+      const student = allStudents.find(s => s.id === studentId);
+      if (!student) return;
+
+      const modal = document.getElementById('studentModal');
+      const modalBody = document.getElementById('modalBody');
+
+      modalBody.innerHTML = `
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+          <div>
+            <h4 style="margin:0 0 8px 0">Personal Information</h4>
+            <p><strong>Name:</strong> ${student.name}</p>
+            <p><strong>Email:</strong> <a href="mailto:${student.email}">${student.email}</a></p>
+            <p><strong>Age:</strong> ${student.age}</p>
+          </div>
+          <div>
+            <h4 style="margin:0 0 8px 0">Academic Details</h4>
+            <p><strong>College:</strong> ${student.college}</p>
+            <p><strong>Branch:</strong> ${student.branch}</p>
+            <p><strong>Batch:</strong> ${student.batch}</p>
+            <p><strong>CGPA:</strong> ${student.cgpa}/10</p>
+          </div>
+        </div>
+
+        <div style="background:#fbfdff;padding:12px;border-radius:6px;margin-bottom:16px">
+          <h4 style="margin:0 0 8px 0">Skills</h4>
+          <div class="skill-tags">
+            ${student.skills.map(s => `<span class="skill-tag">${s}</span>`).join('')}
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+          <div style="background:#fbfdff;padding:12px;border-radius:6px">
+            <h4 style="margin:0 0 8px 0">Documents</h4>
+            <p><a href="${student.resume}" target="_blank">📄 Resume</a> ${student.resumeParsed ? '<span class="badge success">Parsed</span>' : '<span class="badge error">Not Parsed</span>'}</p>
+            <p><a href="${student.portfolio}" target="_blank">🔗 Portfolio</a> ${student.projectVerified ? '<span class="badge success">Verified</span>' : '<span class="badge warning">Pending</span>'}</p>
+          </div>
+          <div style="background:#fbfdff;padding:12px;border-radius:6px">
+            <h4 style="margin:0 0 8px 0">Interview Details</h4>
+            <p><strong>Mock Score:</strong> ${student.mockScore}/10</p>
+            <p><strong>Status:</strong> <span class="badge info">${student.interviewStatus}</span></p>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px">
+          <button class="btn" onclick="contactStudent(${student.id})">Contact Student</button>
+          <button class="btn ghost" onclick="closeModal()">Close</button>
+        </div>
+      `;
+
+      modal.classList.add('show');
+    }
+
+    function contactStudent(studentId) {
+      const student = allStudents.find(s => s.id === studentId);
+      if (student) {
+        window.location.href = `mailto:${student.email}?subject=ACME Hiring - Job Opportunity`;
+      }
+    }
+
+    function closeModal() {
+      document.getElementById('studentModal').classList.remove('show');
+    }
+
+    console.log('Student Database Loaded');
+  </script>
+</body>
+</html>

@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Company Profile - ACME Hiring</title>
+  <style>
+    :root{--bg:#f6f8fb;--card:#ffffff;--muted:#7b8199;--accent:#2563eb;--error:#dc2626;--success:#16a34a}
+    *{box-sizing:border-box}
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;margin:0;background:var(--bg);color:#102a43}
+    .container{max-width:1200px;margin:28px auto;padding:20px}
+    
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+    .brand{display:flex;gap:16px;align-items:center}
+    .logo{width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,#3b82f6,#06b6d4);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+    h1{font-size:20px;margin:0}
+    .sub{color:var(--muted);font-size:13px}
+    
+    nav{display:flex;gap:10px;align-items:center}
+    .btn{background:var(--accent);color:#fff;padding:10px 14px;border-radius:8px;text-decoration:none;font-weight:600;display:inline-block;border:none;cursor:pointer;font-size:14px}
+    .btn:hover{opacity:0.9}
+    .btn.ghost{background:transparent;border:1px solid #e3eefc;color:var(--accent)}
+    .btn.ghost:hover{background:#f0f4ff}
+    .btn.success{background:var(--success)}
+    .btn.danger{background:var(--error)}
+    
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+    .card{background:var(--card);border-radius:10px;padding:24px;box-shadow:0 1px 4px rgba(16,42,67,0.06)}
+    
+    .form-group{margin-bottom:20px}
+    .form-group:last-child{margin-bottom:0}
+    label{display:block;font-weight:600;font-size:14px;margin-bottom:6px;color:#102a43}
+    input,textarea,select{width:100%;padding:10px 12px;border:1px solid #e3eefc;border-radius:8px;font-family:inherit;font-size:14px;color:#102a43}
+    input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,0.1)}
+    textarea{resize:vertical;min-height:100px}
+    
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    
+    .logo-upload{display:flex;align-items:center;gap:16px;padding:16px;border:2px dashed #e3eefc;border-radius:8px;background:#fbfdff}
+    .logo-preview{width:80px;height:80px;border-radius:8px;background:#f0f4ff;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:40px;overflow:hidden}
+    .logo-preview img{width:100%;height:100%;object-fit:cover}
+    .logo-upload-actions{flex:1}
+    .logo-upload-actions .sub{margin-top:4px}
+    
+    .social-links{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    
+    .contact-person{background:#fbfdff;padding:16px;border-radius:8px;margin-top:12px}
+    .contact-person h4{margin:0 0 12px 0}
+    
+    .form-actions{display:flex;gap:12px;margin-top:24px;justify-content:flex-end}
+    
+    .alert{padding:12px 16px;border-radius:8px;margin-bottom:16px;display:none}
+    .alert.show{display:block}
+    .alert.success{background:#dcfce7;border-left:4px solid var(--success);color:#166534}
+    .alert.error{background:#fee2e2;border-left:4px solid var(--error);color:#991b1b}
+    
+    .wide{grid-column:span 12}
+    .two-col{grid-column:span 6}
+    
+    @media (max-width:900px){
+      .form-row{grid-template-columns:1fr}
+      .social-links{grid-template-columns:1fr}
+      .two-col{grid-column:span 12}
+      nav{flex-wrap:wrap}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">AC</div>
+        <div>
+          <h1>ACME Hiring — Company Profile</h1>
+          <div class="sub">Manage your company information and branding</div>
+        </div>
+      </div>
+      <nav>
+        <a class="btn ghost" href="companydashboard.html">← Back to Dashboard</a>
+        <a class="btn ghost" href="student_database.html">Student Database</a>
+        <a class="btn" href="post_job.html">Post Job/Event</a>
+      </nav>
+    </header>
+
+    <div class="grid" style="margin-top:24px">
+      <!-- Alert messages -->
+      <div id="alert" class="alert wide"></div>
+
+      <!-- Company Information -->
+      <div class="card wide">
+        <h2 style="margin-top:0">Company Information</h2>
+        
+        <div id="profileForm">
+          <!-- Logo Upload -->
+          <div class="form-group">
+            <label>Company Logo</label>
+            <div class="logo-upload">
+              <div class="logo-preview" id="logoPreview">🏢</div>
+              <div class="logo-upload-actions">
+                <input type="file" id="logoInput" accept="image/*" style="display:none;width:auto;padding:0;border:none" />
+                <button class="btn ghost" style="width:auto;padding:8px 12px;margin-bottom:4px" onclick="document.getElementById('logoInput').click()">Upload Logo</button>
+                <div class="sub">Recommended: 200x200px, PNG or JPG</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Company Name -->
+          <div class="form-group">
+            <label for="companyName">Company Name *</label>
+            <input type="text" id="companyName" placeholder="ACME Corporation" required />
+          </div>
+
+          <!-- Industry & Website Row -->
+          <div class="form-row">
+            <div class="form-group">
+              <label for="industry">Industry *</label>
+              <select id="industry" required>
+                <option value="">Select Industry</option>
+                <option value="technology">Technology</option>
+                <option value="finance">Finance</option>
+                <option value="healthcare">Healthcare</option>
+                <option value="manufacturing">Manufacturing</option>
+                <option value="retail">Retail</option>
+                <option value="consulting">Consulting</option>
+                <option value="education">Education</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="website">Website</label>
+              <input type="url" id="website" placeholder="https://www.acme.com" />
+            </div>
+          </div>
+
+          <!-- Headquarters -->
+          <div class="form-row">
+            <div class="form-group">
+              <label for="city">City *</label>
+              <input type="text" id="city" placeholder="e.g., Bangalore" required />
+            </div>
+            <div class="form-group">
+              <label for="country">Country *</label>
+              <input type="text" id="country" placeholder="e.g., India" required />
+            </div>
+          </div>
+
+          <!-- Company Description -->
+          <div class="form-group">
+            <label for="description">Company Description *</label>
+            <textarea id="description" placeholder="Tell us about your company, mission, and values..." required></textarea>
+          </div>
+
+          <!-- Company Size -->
+          <div class="form-row">
+            <div class="form-group">
+              <label for="companySize">Company Size</label>
+              <select id="companySize">
+                <option value="">Select Size</option>
+                <option value="1-50">1-50 Employees</option>
+                <option value="51-200">51-200 Employees</option>
+                <option value="201-500">201-500 Employees</option>
+                <option value="501-1000">501-1,000 Employees</option>
+                <option value="1001-5000">1,001-5,000 Employees</option>
+                <option value="5000+">5,000+ Employees</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="foundedYear">Founded Year</label>
+              <input type="number" id="foundedYear" placeholder="2000" min="1800" max="2025" />
+            </div>
+          </div>
+
+          <hr style="margin:24px 0;border:none;border-top:1px solid #eef2f6" />
+          <h3>Contact Person</h3>
+
+          <!-- Contact Person Details -->
+          <div class="contact-person">
+            <h4 style="margin-top:0">Primary Contact</h4>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="contactName">Name *</label>
+                <input type="text" id="contactName" placeholder="John Doe" required />
+              </div>
+              <div class="form-group">
+                <label for="contactTitle">Title *</label>
+                <input type="text" id="contactTitle" placeholder="HR Manager" required />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="contactEmail">Email *</label>
+                <input type="email" id="contactEmail" placeholder="john@acme.com" required />
+              </div>
+              <div class="form-group">
+                <label for="contactPhone">Phone *</label>
+                <input type="tel" id="contactPhone" placeholder="+91-XXXXXXXXXX" required />
+              </div>
+            </div>
+          </div>
+
+          <hr style="margin:24px 0;border:none;border-top:1px solid #eef2f6" />
+          <h3>Social Media Links</h3>
+
+          <!-- Social Media Links -->
+          <div class="social-links">
+            <div class="form-group">
+              <label for="linkedin">LinkedIn</label>
+              <input type="url" id="linkedin" placeholder="https://linkedin.com/company/acme" />
+            </div>
+            <div class="form-group">
+              <label for="twitter">Twitter</label>
+              <input type="url" id="twitter" placeholder="https://twitter.com/acme" />
+            </div>
+            <div class="form-group">
+              <label for="facebook">Facebook</label>
+              <input type="url" id="facebook" placeholder="https://facebook.com/acme" />
+            </div>
+            <div class="form-group">
+              <label for="instagram">Instagram</label>
+              <input type="url" id="instagram" placeholder="https://instagram.com/acme" />
+            </div>
+            <div class="form-group">
+              <label for="github">GitHub</label>
+              <input type="url" id="github" placeholder="https://github.com/acme" />
+            </div>
+            <div class="form-group">
+              <label for="youtube">YouTube</label>
+              <input type="url" id="youtube" placeholder="https://youtube.com/@acme" />
+            </div>
+          </div>
+
+          <!-- Form Actions -->
+          <div class="form-actions">
+            <button class="btn ghost" onclick="resetForm()">Reset</button>
+            <button class="btn success" onclick="saveProfile()">Save Changes</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Information Card -->
+      <div class="card two-col" style="margin-top:0">
+        <h4 style="margin-top:0">Profile Completeness</h4>
+        <div id="completeness" style="font-size:36px;font-weight:700;color:var(--accent);margin:16px 0">0%</div>
+        <p class="sub">Fill in all required fields to ensure your profile is complete and visible to candidates.</p>
+        <div id="missingFields" style="margin-top:12px;padding:12px;background:#fee2e2;border-radius:8px;border-left:4px solid var(--error);display:none">
+          <strong style="color:#991b1b">Missing required fields:</strong>
+          <ul id="missingList" style="margin:8px 0 0 0;padding-left:20px;color:#991b1b;font-size:13px"></ul>
+        </div>
+      </div>
+
+      <!-- Tips Card -->
+      <div class="card two-col" style="margin-top:0">
+        <h4 style="margin-top:0">Profile Tips</h4>
+        <ul style="padding-left:18px;color:var(--muted);margin:0;font-size:13px;line-height:1.8">
+          <li>Use a clear, professional company logo</li>
+          <li>Write a compelling company description (200+ words)</li>
+          <li>Keep contact information up-to-date</li>
+          <li>Add active social media links</li>
+          <li>Update profile regularly with latest info</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Load profile data from localStorage on page load
+    window.addEventListener('load', () => {
+      loadProfile();
+      updateCompleteness();
+    });
+
+    // Logo upload handler
+    document.getElementById('logoInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const logoPreview = document.getElementById('logoPreview');
+          logoPreview.innerHTML = `<img src="${event.target.result}" alt="Company Logo" />`;
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    // Update completeness on input change
+    document.querySelectorAll('#profileForm input, #profileForm textarea, #profileForm select').forEach(field => {
+      field.addEventListener('change', updateCompleteness);
+      field.addEventListener('input', updateCompleteness);
+    });
+
+    function updateCompleteness() {
+      const requiredFields = [
+        'companyName', 'industry', 'city', 'country', 'description',
+        'contactName', 'contactTitle', 'contactEmail', 'contactPhone'
+      ];
+      
+      let filled = 0;
+      const missing = [];
+      
+      requiredFields.forEach(fieldId => {
+        const value = document.getElementById(fieldId).value.trim();
+        if (value) {
+          filled++;
+        } else {
+          const label = document.querySelector(`label[for="${fieldId}"]`).textContent;
+          missing.push(label.replace(' *', ''));
+        }
+      });
+      
+      const percentage = Math.round((filled / requiredFields.length) * 100);
+      document.getElementById('completeness').textContent = percentage + '%';
+      
+      const missingFields = document.getElementById('missingFields');
+      if (missing.length > 0) {
+        missingFields.style.display = 'block';
+        const list = document.getElementById('missingList');
+        list.innerHTML = missing.map(f => `<li>${f}</li>`).join('');
+      } else {
+        missingFields.style.display = 'none';
+      }
+    }
+
+    function saveProfile() {
+      const requiredFields = {
+        'companyName': 'Company Name',
+        'industry': 'Industry',
+        'city': 'City',
+        'country': 'Country',
+        'description': 'Company Description',
+        'contactName': 'Contact Name',
+        'contactTitle': 'Contact Title',
+        'contactEmail': 'Contact Email',
+        'contactPhone': 'Contact Phone'
+      };
+
+      let isValid = true;
+      const errors = [];
+
+      for (const [fieldId, fieldName] of Object.entries(requiredFields)) {
+        const value = document.getElementById(fieldId).value.trim();
+        if (!value) {
+          isValid = false;
+          errors.push(`${fieldName} is required`);
+        }
+      }
+
+      const email = document.getElementById('contactEmail').value.trim();
+      if (email && !email.includes('@')) {
+        isValid = false;
+        errors.push('Please enter a valid email address');
+      }
+
+      if (!isValid) {
+        showAlert(errors.join('; '), 'error');
+        return;
+      }
+
+      const profileData = {
+        companyName: document.getElementById('companyName').value,
+        industry: document.getElementById('industry').value,
+        website: document.getElementById('website').value,
+        city: document.getElementById('city').value,
+        country: document.getElementById('country').value,
+        description: document.getElementById('description').value,
+        companySize: document.getElementById('companySize').value,
+        foundedYear: document.getElementById('foundedYear').value,
+        contactName: document.getElementById('contactName').value,
+        contactTitle: document.getElementById('contactTitle').value,
+        contactEmail: document.getElementById('contactEmail').value,
+        contactPhone: document.getElementById('contactPhone').value,
+        linkedin: document.getElementById('linkedin').value,
+        twitter: document.getElementById('twitter').value,
+        facebook: document.getElementById('facebook').value,
+        instagram: document.getElementById('instagram').value,
+        github: document.getElementById('github').value,
+        youtube: document.getElementById('youtube').value,
+        savedAt: new Date().toLocaleString()
+      };
+
+      localStorage.setItem('companyProfile', JSON.stringify(profileData));
+      showAlert('✓ Profile saved successfully!', 'success');
+    }
+
+    function loadProfile() {
+      const saved = localStorage.getItem('companyProfile');
+      if (saved) {
+        const profileData = JSON.parse(saved);
+        Object.keys(profileData).forEach(key => {
+          if (key !== 'savedAt') {
+            const element = document.getElementById(key);
+            if (element) {
+              element.value = profileData[key];
+            }
+          }
+        });
+      }
+    }
+
+    function resetForm() {
+      if (confirm('Are you sure you want to reset the form? This will clear all changes.')) {
+        document.getElementById('profileForm').reset();
+        document.getElementById('logoPreview').innerHTML = '🏢';
+        updateCompleteness();
+      }
+    }
+
+    function showAlert(message, type) {
+      const alert = document.getElementById('alert');
+      alert.className = `alert show ${type}`;
+      alert.textContent = message;
+      
+      setTimeout(() => {
+        alert.classList.remove('show');
+      }, 4000);
+    }
+
+    console.log('Company Profile Page Loaded');
+  </script>
+</body>
+</html>

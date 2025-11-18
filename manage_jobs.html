@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Manage Jobs/Events - ACME Hiring</title>
+  <style>
+    :root{--bg:#f6f8fb;--card:#ffffff;--muted:#7b8199;--accent:#2563eb;--error:#dc2626;--success:#16a34a;--warning:#ea580c}
+    *{box-sizing:border-box}
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;margin:0;background:var(--bg);color:#102a43}
+    .container{max-width:1400px;margin:28px auto;padding:20px}
+    
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+    .brand{display:flex;gap:16px;align-items:center}
+    .logo{width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,#3b82f6,#06b6d4);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+    h1{font-size:20px;margin:0}
+    .sub{color:var(--muted);font-size:13px}
+    
+    nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .btn{background:var(--accent);color:#fff;padding:10px 14px;border-radius:8px;text-decoration:none;font-weight:600;display:inline-block;border:none;cursor:pointer;font-size:14px;transition:all 0.3s}
+    .btn:hover{opacity:0.9;transform:translateY(-2px)}
+    .btn.ghost{background:transparent;border:1px solid #e3eefc;color:var(--accent)}
+    .btn.ghost:hover{background:#f0f4ff}
+    .btn.small{padding:6px 10px;font-size:12px}
+    .btn.danger{background:var(--error)}
+    .btn.success{background:var(--success)}
+    
+    .tabs{display:flex;gap:8px;border-bottom:2px solid #eef2f6;margin-bottom:20px;flex-wrap:wrap}
+    .tab-btn{background:none;border:none;padding:12px 16px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all 0.3s}
+    .tab-btn:hover{color:#102a43}
+    .tab-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+    
+    .card{background:var(--card);border-radius:10px;padding:16px;box-shadow:0 1px 4px rgba(16,42,67,0.06)}
+    
+    .job-card{background:var(--card);border:1px solid #eef2f6;border-radius:10px;padding:16px;margin-bottom:12px;transition:all 0.3s}
+    .job-card:hover{box-shadow:0 4px 12px rgba(16,42,67,0.1);border-color:var(--accent)}
+    
+    .job-header{display:flex;justify-content:space-between;align-items:start;margin-bottom:12px}
+    .job-title{font-size:16px;font-weight:700;color:#102a43;margin-bottom:4px}
+    .job-meta{font-size:13px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+    .job-meta-item{display:flex;align-items:center;gap:4px}
+    
+    .badge{display:inline-block;padding:4px 8px;border-radius:4px;font-size:11px;font-weight:600}
+    .badge.active{background:#dcfce7;color:#166534}
+    .badge.closed{background:#fee2e2;color:#991b1b}
+    .badge.draft{background:#fef3c7;color:#92400e}
+    .badge.internship{background:#dbeafe;color:#1e40af}
+    .badge.placement{background:#e9d5ff;color:#6b21a8}
+    .badge.hackathon{background:#d1d5db;color:#374151}
+    .badge.workshop{background:#fecaca;color:#7f1d1d}
+    .badge.webinar{background:#bfdbfe;color:#1e3a8a}
+    .badge.challenge{background:#fda29b;color:#7c2d12}
+    
+    .job-description{color:#102a43;font-size:13px;line-height:1.6;margin-bottom:12px}
+    
+    .job-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:12px;margin-bottom:12px;padding:12px;background:#fbfdff;border-radius:6px}
+    .stat-item{text-align:center}
+    .stat-value{font-size:18px;font-weight:700;color:var(--accent)}
+    .stat-label{font-size:11px;color:var(--muted)}
+    
+    .job-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .job-actions .btn{margin:0}
+    
+    .alert{padding:12px 16px;border-radius:8px;margin-bottom:16px;display:none}
+    .alert.show{display:block}
+    .alert.success{background:#dcfce7;border-left:4px solid var(--success);color:#166534}
+    .alert.error{background:#fee2e2;border-left:4px solid var(--error);color:#991b1b}
+    .alert.info{background:#dbeafe;border-left:4px solid var(--accent);color:#1e40af}
+    
+    .empty-state{text-align:center;padding:40px 20px;color:var(--muted)}
+    .empty-state-icon{font-size:48px;margin-bottom:12px}
+    
+    .modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(16,42,67,0.7);z-index:2000;align-items:center;justify-content:center;overflow-y:auto}
+    .modal.show{display:flex}
+    .modal-content{background:var(--card);border-radius:10px;padding:32px;max-width:700px;width:90%;margin:20px auto;box-shadow:0 10px 40px rgba(16,42,67,0.2)}
+    .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+    .modal-header h2{margin:0}
+    .close-btn{background:none;border:none;font-size:24px;color:var(--muted);cursor:pointer;padding:0}
+    .close-btn:hover{color:#102a43}
+    
+    .modal-field{margin-bottom:16px}
+    .modal-field label{display:block;font-weight:600;font-size:13px;margin-bottom:6px}
+    .modal-field p{margin:0;color:#102a43;font-size:13px}
+    
+    .stats-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+    .stat-box{background:var(--card);padding:16px;border-radius:8px;text-align:center;box-shadow:0 1px 4px rgba(16,42,67,0.06)}
+    .stat-number{font-size:24px;font-weight:700;color:var(--accent)}
+    .stat-label{font-size:12px;color:var(--muted);margin-top:4px}
+    
+    @media (max-width:900px){
+      .job-stats{grid-template-columns:repeat(2,1fr)}
+      .tabs{overflow-x:auto}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">AC</div>
+        <div>
+          <h1>ACME Hiring — Manage Jobs/Events</h1>
+          <div class="sub">Track, manage, and analyze all your postings</div>
+        </div>
+      </div>
+      <nav>
+        <a class="btn ghost" href="companydashboard.html">← Back to Dashboard</a>
+        <a class="btn" href="post_job.html">+ Post New</a>
+      </nav>
+    </header>
+
+    <div id="alert" class="alert"></div>
+
+    <!-- Stats Summary -->
+    <div class="stats-summary">
+      <div class="stat-box">
+        <div class="stat-number" id="totalJobs">0</div>
+        <div class="stat-label">Total Postings</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number" id="activeJobs">0</div>
+        <div class="stat-label">Active</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number" id="closedJobs">0</div>
+        <div class="stat-label">Closed</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number" id="draftJobs">0</div>
+        <div class="stat-label">Drafts</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number" id="totalApps">0</div>
+        <div class="stat-label">Total Applications</div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="all" onclick="switchTab('all')">📊 All</button>
+      <button class="tab-btn" data-tab="active" onclick="switchTab('active')">✅ Active</button>
+      <button class="tab-btn" data-tab="closed" onclick="switchTab('closed')">❌ Closed</button>
+      <button class="tab-btn" data-tab="drafts" onclick="switchTab('drafts')">📝 Drafts</button>
+    </div>
+
+    <!-- Jobs List -->
+    <div id="jobsList" class="card"></div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="empty-state" style="display:none">
+      <div class="empty-state-icon">📋</div>
+      <h3>No Postings Found</h3>
+      <p class="sub">Create your first job posting or event</p>
+      <a class="btn" href="post_job.html" style="margin-top:12px">+ Post New Opportunity</a>
+    </div>
+  </div>
+
+  <!-- Job Details Modal -->
+  <div id="jobModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalTitle">Job Details</h2>
+        <button class="close-btn" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Edit Job Modal -->
+  <div id="editModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Edit Posting</h2>
+        <button class="close-btn" onclick="closeEditModal()">✕</button>
+      </div>
+      <form id="editForm" onsubmit="saveEdit(event)">
+        <div class="modal-field">
+          <label>Title</label>
+          <input type="text" id="editTitle" style="width:100%;padding:8px;border:1px solid #e3eefc;border-radius:6px" required />
+        </div>
+        <div class="modal-field">
+          <label>Description</label>
+          <textarea id="editDescription" style="width:100%;padding:8px;border:1px solid #e3eefc;border-radius:6px;min-height:100px" required></textarea>
+        </div>
+        <div class="modal-field">
+          <label>Location</label>
+          <input type="text" id="editLocation" style="width:100%;padding:8px;border:1px solid #e3eefc;border-radius:6px" required />
+        </div>
+        <div class="modal-field">
+          <label>Openings</label>
+          <input type="number" id="editOpenings" style="width:100%;padding:8px;border:1px solid #e3eefc;border-radius:6px" min="1" required />
+        </div>
+        <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:20px">
+          <button type="button" class="btn ghost" onclick="closeEditModal()">Cancel</button>
+          <button type="submit" class="btn success">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    let allJobs = [];
+    let currentTab = 'all';
+    let editingJobId = null;
+
+    // Sample data
+    const sampleJobs = [
+      {
+        id: 1,
+        type: 'Internship',
+        title: 'Frontend Developer Intern',
+        description: 'Looking for talented frontend developers to work on our React projects.',
+        location: 'Bangalore, India',
+        duration: '3 months',
+        openings: 5,
+        status: 'Active',
+        views: 234,
+        applications: 45,
+        deadline: '2025-12-31',
+        created: '2025-11-01',
+        skills: ['React', 'JavaScript', 'CSS']
+      },
+      {
+        id: 2,
+        type: 'Placement',
+        title: 'Senior Backend Engineer',
+        description: 'We are hiring experienced backend engineers for our core team.',
+        location: 'Mumbai, India',
+        duration: 'Permanent',
+        openings: 3,
+        status: 'Active',
+        views: 512,
+        applications: 128,
+        deadline: '2025-12-15',
+        created: '2025-11-05',
+        skills: ['Java', 'Spring Boot', 'PostgreSQL']
+      },
+      {
+        id: 3,
+        type: 'Hackathon',
+        title: 'Campus Hackathon 2025',
+        description: 'Innovation hackathon for college students. Build amazing projects!',
+        location: 'Online + On-campus',
+        duration: '48 hours',
+        openings: 100,
+        status: 'Active',
+        views: 1024,
+        applications: 342,
+        deadline: '2025-12-10',
+        created: '2025-11-03',
+        skills: ['Any']
+      },
+      {
+        id: 4,
+        type: 'Workshop',
+        title: 'Web Development Workshop',
+        description: 'Learn modern web development with MERN stack.',
+        location: 'Delhi, India',
+        duration: '2 weeks',
+        openings: 30,
+        status: 'Active',
+        views: 156,
+        applications: 52,
+        deadline: '2025-12-05',
+        created: '2025-11-06',
+        skills: ['JavaScript', 'React', 'Node.js']
+      },
+      {
+        id: 5,
+        type: 'Internship',
+        title: 'Data Analytics Intern',
+        description: 'Analyze large datasets and create visualizations.',
+        location: 'Hyderabad, India',
+        duration: '3 months',
+        openings: 2,
+        status: 'Closed',
+        views: 89,
+        applications: 23,
+        deadline: '2025-11-15',
+        created: '2025-10-01',
+        skills: ['Python', 'SQL', 'Tableau']
+      },
+      {
+        id: 6,
+        type: 'Webinar',
+        title: 'Career in AI/ML',
+        description: 'Expert discussion on AI/ML career opportunities.',
+        location: 'Online',
+        duration: '1 hour',
+        openings: 500,
+        status: 'Draft',
+        views: 0,
+        applications: 0,
+        deadline: '2025-12-20',
+        created: '2025-11-08',
+        skills: ['Any']
+      }
+    ];
+
+    // Initialize
+    window.addEventListener('load', () => {
+      loadData();
+      renderJobs();
+      updateStats();
+    });
+
+    function loadData() {
+      const stored = localStorage.getItem('postings');
+      if (stored) {
+        try {
+          allJobs = JSON.parse(stored);
+        } catch (e) {
+          console.error('Error loading postings:', e);
+          allJobs = [...sampleJobs];
+        }
+      } else {
+        allJobs = [...sampleJobs];
+      }
+    }
+
+    function saveData() {
+      localStorage.setItem('postings', JSON.stringify(allJobs));
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+      renderJobs();
+    }
+
+    function getFilteredJobs() {
+      switch (currentTab) {
+        case 'active':
+          return allJobs.filter(j => j.status === 'Active');
+        case 'closed':
+          return allJobs.filter(j => j.status === 'Closed');
+        case 'drafts':
+          return allJobs.filter(j => j.status === 'Draft');
+        default:
+          return allJobs;
+      }
+    }
+
+    function renderJobs() {
+      const filtered = getFilteredJobs();
+      const jobsList = document.getElementById('jobsList');
+
+      if (filtered.length === 0) {
+        document.getElementById('emptyState').style.display = 'block';
+        jobsList.style.display = 'none';
+        return;
+      }
+
+      document.getElementById('emptyState').style.display = 'none';
+      jobsList.style.display = 'block';
+
+      jobsList.innerHTML = filtered.map(job => `
+        <div class="job-card">
+          <div class="job-header">
+            <div style="flex:1">
+              <div class="job-title">${job.title}</div>
+              <div class="job-meta">
+                <span class="job-meta-item">📍 ${job.location}</span>
+                <span class="job-meta-item">⏱️ ${job.duration}</span>
+                <span class="badge ${job.type.toLowerCase()}">${job.type}</span>
+                <span class="badge ${job.status === 'Active' ? 'active' : job.status === 'Closed' ? 'closed' : 'draft'}">${job.status}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="job-description">${job.description}</div>
+
+          <div class="job-stats">
+            <div class="stat-item">
+              <div class="stat-value">${job.views}</div>
+              <div class="stat-label">Views</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value">${job.applications}</div>
+              <div class="stat-label">Applications</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value">${job.openings}</div>
+              <div class="stat-label">Openings</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value">${job.applications > 0 ? (job.applications / job.openings).toFixed(1) : 0}</div>
+              <div class="stat-label">Apps/Opening</div>
+            </div>
+          </div>
+
+          <div class="job-actions">
+            <button class="btn ghost small" onclick="viewJobDetails(${job.id})">👁️ View</button>
+            <button class="btn ghost small" onclick="viewApplications(${job.id})">📋 Applications</button>
+            <button class="btn ghost small" onclick="openEditModal(${job.id})">✏️ Edit</button>
+            ${job.status === 'Active' ? `
+              <button class="btn ghost small" onclick="closeJob(${job.id})">🔒 Close</button>
+            ` : job.status === 'Closed' ? `
+              <button class="btn ghost small" onclick="reopenJob(${job.id})">🔓 Reopen</button>
+            ` : ''}
+            <button class="btn danger small" onclick="deleteJob(${job.id})">🗑️ Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateStats() {
+      document.getElementById('totalJobs').textContent = allJobs.length;
+      document.getElementById('activeJobs').textContent = allJobs.filter(j => j.status === 'Active').length;
+      document.getElementById('closedJobs').textContent = allJobs.filter(j => j.status === 'Closed').length;
+      document.getElementById('draftJobs').textContent = allJobs.filter(j => j.status === 'Draft').length;
+      document.getElementById('totalApps').textContent = allJobs.reduce((sum, j) => sum + j.applications, 0);
+    }
+
+    function viewJobDetails(jobId) {
+      const job = allJobs.find(j => j.id === jobId);
+      if (!job) return;
+
+      const modal = document.getElementById('jobModal');
+      const modalBody = document.getElementById('modalBody');
+
+      const conversionRate = job.applications > 0 ? ((job.applications / job.views) * 100).toFixed(2) : 0;
+
+      modalBody.innerHTML = `
+        <div class="modal-field">
+          <label>Position Type</label>
+          <p><span class="badge ${job.type.toLowerCase()}">${job.type}</span></p>
+        </div>
+
+        <div class="modal-field">
+          <label>Title</label>
+          <p>${job.title}</p>
+        </div>
+
+        <div class="modal-field">
+          <label>Description</label>
+          <p style="white-space:pre-wrap">${job.description}</p>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div class="modal-field">
+            <label>Location</label>
+            <p>${job.location}</p>
+          </div>
+          <div class="modal-field">
+            <label>Duration</label>
+            <p>${job.duration}</p>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div class="modal-field">
+            <label>Openings</label>
+            <p>${job.openings}</p>
+          </div>
+          <div class="modal-field">
+            <label>Status</label>
+            <p><span class="badge ${job.status === 'Active' ? 'active' : job.status === 'Closed' ? 'closed' : 'draft'}">${job.status}</span></p>
+          </div>
+        </div>
+
+        <div class="modal-field">
+          <label>Skills Required</label>
+          <p>${job.skills.join(', ')}</p>
+        </div>
+
+        <div style="background:#fbfdff;padding:16px;border-radius:8px;margin:16px 0">
+          <h4 style="margin:0 0 12px 0">Analytics</h4>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div>
+              <div style="font-size:18px;font-weight:700;color:var(--accent)">${job.views}</div>
+              <div style="font-size:12px;color:var(--muted)">Profile Views</div>
+            </div>
+            <div>
+              <div style="font-size:18px;font-weight:700;color:var(--accent)">${job.applications}</div>
+              <div style="font-size:12px;color:var(--muted)">Applications</div>
+            </div>
+            <div>
+              <div style="font-size:18px;font-weight:700;color:var(--accent)">${conversionRate}%</div>
+              <div style="font-size:12px;color:var(--muted)">Conversion Rate</div>
+            </div>
+            <div>
+              <div style="font-size:18px;font-weight:700;color:var(--accent)">${job.applications > 0 ? (job.applications / job.openings).toFixed(1) : 0}</div>
+              <div style="font-size:12px;color:var(--muted)">Apps per Opening</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px">
+          <div class="modal-field">
+            <label>Posted On</label>
+            <p>${new Date(job.created).toLocaleDateString()}</p>
+          </div>
+          <div class="modal-field">
+            <label>Deadline</label>
+            <p>${new Date(job.deadline).toLocaleDateString()}</p>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:20px">
+          <button class="btn ghost" onclick="closeModal()">Close</button>
+        </div>
+      `;
+
+      modal.classList.add('show');
+    }
+
+    function viewApplications(jobId) {
+      const job = allJobs.find(j => j.id === jobId);
+      if (!job) return;
+
+      alert(`View Applications for: ${job.title}\n\nTotal Applications: ${job.applications}\n\n(Detailed application view would be shown here)`);
+    }
+
+    function openEditModal(jobId) {
+      const job = allJobs.find(j => j.id === jobId);
+      if (!job) return;
+
+      editingJobId = jobId;
+      document.getElementById('editTitle').value = job.title;
+      document.getElementById('editDescription').value = job.description;
+      document.getElementById('editLocation').value = job.location;
+      document.getElementById('editOpenings').value = job.openings;
+      document.getElementById('editModal').classList.add('show');
+    }
+
+    function closeEditModal() {
+      document.getElementById('editModal').classList.remove('show');
+      editingJobId = null;
+    }
+
+    function saveEdit(e) {
+      e.preventDefault();
+      
+      const job = allJobs.find(j => j.id === editingJobId);
+      if (!job) return;
+
+      job.title = document.getElementById('editTitle').value;
+      job.description = document.getElementById('editDescription').value;
+      job.location = document.getElementById('editLocation').value;
+      job.openings = parseInt(document.getElementById('editOpenings').value);
+
+      saveData();
+      closeEditModal();
+      renderJobs();
+      showAlert('✓ Job updated successfully!', 'success');
+    }
+
+    function closeJob(jobId) {
+      if (!confirm('Are you sure you want to close this job posting?')) return;
+
+      const job = allJobs.find(j => j.id === jobId);
+      if (job) {
+        job.status = 'Closed';
+        saveData();
+        renderJobs();
+        updateStats();
+        showAlert('✓ Job closed successfully!', 'success');
+      }
+    }
+
+    function reopenJob(jobId) {
+      if (!confirm('Are you sure you want to reopen this job posting?')) return;
+
+      const job = allJobs.find(j => j.id === jobId);
+      if (job) {
+        job.status = 'Active';
+        saveData();
+        renderJobs();
+        updateStats();
+        showAlert('✓ Job reopened successfully!', 'success');
+      }
+    }
+
+    function deleteJob(jobId) {
+      if (!confirm('Are you sure you want to delete this posting? This action cannot be undone.')) return;
+
+      allJobs = allJobs.filter(j => j.id !== jobId);
+      saveData();
+      renderJobs();
+      updateStats();
+      showAlert('✓ Job deleted successfully!', 'success');
+    }
+
+    function closeModal() {
+      document.getElementById('jobModal').classList.remove('show');
+    }
+
+    function showAlert(message, type) {
+      const alert = document.getElementById('alert');
+      alert.className = `alert show ${type}`;
+      alert.textContent = message;
+
+      setTimeout(() => {
+        alert.classList.remove('show');
+      }, 4000);
+    }
+
+    console.log('Manage Jobs Page Loaded');
+  </script>
+</body>
+</html>

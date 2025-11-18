@@ -1,0 +1,785 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Post Job/Event - ACME Hiring</title>
+  <style>
+    :root{--bg:#f6f8fb;--card:#ffffff;--muted:#7b8199;--accent:#2563eb;--error:#dc2626;--success:#16a34a;--warning:#ea580c}
+    *{box-sizing:border-box}
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;margin:0;background:var(--bg);color:#102a43}
+    .container{max-width:1200px;margin:28px auto;padding:20px}
+    
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+    .brand{display:flex;gap:16px;align-items:center}
+    .logo{width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,#3b82f6,#06b6d4);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+    h1{font-size:20px;margin:0}
+    .sub{color:var(--muted);font-size:13px}
+    
+    nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .btn{background:var(--accent);color:#fff;padding:10px 14px;border-radius:8px;text-decoration:none;font-weight:600;display:inline-block;border:none;cursor:pointer;font-size:14px;transition:all 0.3s}
+    .btn:hover{opacity:0.9;transform:translateY(-2px)}
+    .btn.ghost{background:transparent;border:1px solid #e3eefc;color:var(--accent)}
+    .btn.ghost:hover{background:#f0f4ff}
+    .btn.success{background:var(--success)}
+    .btn.draft{background:var(--warning)}
+    .btn:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+    
+    .layout{display:grid;grid-template-columns:1fr 380px;gap:20px}
+    .card{background:var(--card);border-radius:10px;padding:24px;box-shadow:0 1px 4px rgba(16,42,67,0.06)}
+    
+    .form-section{margin-bottom:28px;padding-bottom:28px;border-bottom:1px solid #eef2f6}
+    .form-section:last-child{border-bottom:none}
+    .form-section h3{margin:0 0 16px 0;font-size:16px}
+    
+    .form-group{margin-bottom:16px}
+    label{display:block;font-weight:600;font-size:14px;margin-bottom:6px;color:#102a43}
+    .label-help{font-size:12px;color:var(--muted);font-weight:400;margin-left:4px}
+    
+    input,textarea,select{width:100%;padding:10px 12px;border:1px solid #e3eefc;border-radius:8px;font-family:inherit;font-size:14px;color:#102a43}
+    input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,0.1)}
+    textarea{resize:vertical;min-height:100px}
+    
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .form-row.triple{grid-template-columns:1fr 1fr 1fr}
+    
+    .form-group-inline{display:flex;align-items:center;gap:12px}
+    .form-group-inline input{margin:0}
+    
+    .chip-group{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+    .chip{display:inline-flex;align-items:center;gap:6px;background:#dbeafe;color:#1e40af;padding:6px 10px;border-radius:16px;font-size:13px;font-weight:500}
+    .chip button{background:none;border:none;color:#1e40af;cursor:pointer;font-size:16px;padding:0}
+    .chip button:hover{opacity:0.7}
+    
+    .add-skill-row{display:flex;gap:8px}
+    .add-skill-row input{flex:1}
+    .add-skill-row button{flex:0;padding:10px 16px;width:auto}
+    
+    .radio-group{display:flex;flex-direction:column;gap:10px}
+    .radio-item{display:flex;align-items:center;gap:8px}
+    .radio-item input[type="radio"]{width:18px;height:18px;accent-color:var(--accent);margin:0}
+    .radio-item label{margin:0;flex:1;font-weight:400}
+    
+    .checkbox-item{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+    .checkbox-item input[type="checkbox"]{width:18px;height:18px;accent-color:var(--accent);margin:0}
+    .checkbox-item label{margin:0;flex:1;font-weight:400}
+    
+    .alert{padding:12px 16px;border-radius:8px;margin-bottom:16px;display:none}
+    .alert.show{display:block}
+    .alert.success{background:#dcfce7;border-left:4px solid var(--success);color:#166534}
+    .alert.error{background:#fee2e2;border-left:4px solid var(--error);color:#991b1b}
+    .alert.info{background:#dbeafe;border-left:4px solid var(--accent);color:#1e40af}
+    
+    /* Sidebar */
+    .sidebar{display:flex;flex-direction:column;gap:16px;height:fit-content}
+    
+    .sidebar-card{background:var(--card);border-radius:10px;padding:16px;box-shadow:0 1px 4px rgba(16,42,67,0.06)}
+    .sidebar-card h4{margin:0 0 12px 0;font-size:14px}
+    
+    .progress-item{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:13px}
+    .progress-item.complete .check{color:var(--success)}
+    .progress-item.pending .check{color:var(--muted)}
+    .check{font-size:16px;width:20px}
+    
+    .form-actions{display:flex;gap:12px;margin-top:28px;justify-content:flex-end;padding-top:16px;border-top:1px solid #eef2f6}
+    
+    .modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(16,42,67,0.7);z-index:2000;align-items:center;justify-content:center;overflow-y:auto}
+    .modal.show{display:flex}
+    .modal-content{background:var(--card);border-radius:10px;padding:32px;max-width:700px;width:90%;margin:20px auto;box-shadow:0 10px 40px rgba(16,42,67,0.2)}
+    .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+    .modal-header h2{margin:0}
+    .close-btn{background:none;border:none;font-size:24px;color:var(--muted);cursor:pointer;padding:0}
+    .close-btn:hover{color:#102a43}
+    
+    .preview-section{background:#fbfdff;padding:16px;border-radius:8px;margin-bottom:16px;border-left:4px solid var(--accent)}
+    .preview-section h4{margin:0 0 8px 0;font-size:13px}
+    .preview-value{font-size:14px;color:#102a43;margin-bottom:12px}
+    
+    .required{color:var(--error)}
+    
+    @media (max-width:900px){
+      .layout{grid-template-columns:1fr}
+      .form-row{grid-template-columns:1fr}
+      .form-row.triple{grid-template-columns:1fr}
+      .sidebar{display:none}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">AC</div>
+        <div>
+          <h1>ACME Hiring — Post Job/Event</h1>
+          <div class="sub">Create and manage job postings and events</div>
+        </div>
+      </div>
+      <nav>
+        <a class="btn ghost" href="companydashboard.html">← Back to Dashboard</a>
+        <a class="btn ghost" href="manage_jobs.html">View Posted</a>
+      </nav>
+    </header>
+
+    <div id="alert" class="alert"></div>
+
+    <div class="layout">
+      <!-- Main Form -->
+      <div class="card">
+        <form id="jobForm">
+          <!-- Type Selection -->
+          <div class="form-section">
+            <h3>Position Type <span class="required">*</span></h3>
+            <div class="radio-group">
+              <div class="radio-item">
+                <input type="radio" id="type-internship" name="type" value="Internship" required onchange="updateTypeHints()" />
+                <label for="type-internship">🎓 Internship</label>
+              </div>
+              <div class="radio-item">
+                <input type="radio" id="type-placement" name="type" value="Placement" onchange="updateTypeHints()" />
+                <label for="type-placement">💼 Placement / Full-time</label>
+              </div>
+              <div class="radio-item">
+                <input type="radio" id="type-hackathon" name="type" value="Hackathon" onchange="updateTypeHints()" />
+                <label for="type-hackathon">💻 Hackathon</label>
+              </div>
+              <div class="radio-item">
+                <input type="radio" id="type-workshop" name="type" value="Workshop" onchange="updateTypeHints()" />
+                <label for="type-workshop">🛠️ Workshop</label>
+              </div>
+              <div class="radio-item">
+                <input type="radio" id="type-webinar" name="type" value="Webinar" onchange="updateTypeHints()" />
+                <label for="type-webinar">🎥 Webinar</label>
+              </div>
+              <div class="radio-item">
+                <input type="radio" id="type-challenge" name="type" value="Challenge" onchange="updateTypeHints()" />
+                <label for="type-challenge">🏆 Challenge</label>
+              </div>
+            </div>
+            <div id="typeHint" class="sub" style="margin-top:12px;padding:12px;background:#fbfdff;border-radius:6px;display:none"></div>
+          </div>
+
+          <!-- Basic Information -->
+          <div class="form-section">
+            <h3>Basic Information</h3>
+
+            <div class="form-group">
+              <label for="title">Position/Event Title <span class="required">*</span></label>
+              <input type="text" id="title" placeholder="e.g., Senior Frontend Engineer, Campus Hackathon 2025" required />
+            </div>
+
+            <div class="form-group">
+              <label for="description">Description <span class="required">*</span></label>
+              <textarea id="description" placeholder="Describe the role, responsibilities, and what makes this opportunity unique..." required></textarea>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="location">Location <span class="required">*</span></label>
+                <input type="text" id="location" placeholder="e.g., Bangalore, India" required />
+              </div>
+              <div class="form-group">
+                <label for="duration">Duration <span class="required">*</span></label>
+                <input type="text" id="duration" placeholder="e.g., 3 months, 6 weeks" required />
+              </div>
+            </div>
+          </div>
+
+          <!-- Eligibility Criteria -->
+          <div class="form-section">
+            <h3>Eligibility Criteria</h3>
+
+            <div class="form-group">
+              <label>Branches <span class="label-help">(Select applicable branches)</span></label>
+              <div class="checkbox-item">
+                <input type="checkbox" id="branch-cse" value="CSE" class="branch-check" />
+                <label for="branch-cse">Computer Science & Engineering</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="branch-ece" value="ECE" class="branch-check" />
+                <label for="branch-ece">Electronics & Communication</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="branch-me" value="ME" class="branch-check" />
+                <label for="branch-me">Mechanical Engineering</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="branch-ee" value="EE" class="branch-check" />
+                <label for="branch-ee">Electrical Engineering</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="branch-it" value="IT" class="branch-check" />
+                <label for="branch-it">Information Technology</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="branch-all" value="All" class="branch-check" />
+                <label for="branch-all"><strong>All Branches</strong></label>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="cgpaCutoff">Minimum CGPA <span class="label-help">(e.g., 7.0)</span></label>
+                <input type="number" id="cgpaCutoff" min="0" max="10" step="0.1" placeholder="0" />
+              </div>
+              <div class="form-group">
+                <label for="batch">Batch <span class="label-help">(Graduation year)</span></label>
+                <select id="batch">
+                  <option value="">Select Batch</option>
+                  <option value="2024">2024</option>
+                  <option value="2025">2025</option>
+                  <option value="2026">2026</option>
+                  <option value="Any">Any Batch</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="skillsInput">Required Skills <span class="label-help">(Add skills one by one)</span></label>
+              <div class="add-skill-row">
+                <input type="text" id="skillsInput" placeholder="e.g., Python, React" />
+                <button type="button" class="btn" onclick="addSkill()" style="width:auto">+ Add</button>
+              </div>
+              <div class="chip-group" id="skillsChips"></div>
+            </div>
+          </div>
+
+          <!-- Compensation & Details -->
+          <div class="form-section">
+            <h3>Compensation & Details</h3>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="packageStipend">Package/Stipend <span class="label-help">(if applicable)</span></label>
+                <input type="text" id="packageStipend" placeholder="e.g., ₹5,00,000 per annum" />
+              </div>
+              <div class="form-group">
+                <label for="openings">Number of Openings <span class="required">*</span></label>
+                <input type="number" id="openings" min="1" placeholder="e.g., 10" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="deadline">Application Deadline <span class="required">*</span></label>
+              <input type="datetime-local" id="deadline" required />
+            </div>
+          </div>
+
+          <!-- Restrictions -->
+          <div class="form-section">
+            <h3>Restrictions & Preferences</h3>
+
+            <div class="form-group">
+              <label>College Preference</label>
+              <div class="radio-group">
+                <div class="radio-item">
+                  <input type="radio" id="colleges-all" name="collegePreference" value="all" checked />
+                  <label for="colleges-all">Open to all colleges</label>
+                </div>
+                <div class="radio-item">
+                  <input type="radio" id="colleges-selective" name="collegePreference" value="selective" />
+                  <label for="colleges-selective">Selective colleges only</label>
+                </div>
+              </div>
+
+              <div id="selectiveColleges" style="display:none;margin-top:12px">
+                <label style="font-weight:400">Select Colleges:</label>
+                <div class="checkbox-item">
+                  <input type="checkbox" id="college-iitb" value="IIT Bombay" class="college-check" />
+                  <label for="college-iitb">IIT Bombay</label>
+                </div>
+                <div class="checkbox-item">
+                  <input type="checkbox" id="college-iitd" value="IIT Delhi" class="college-check" />
+                  <label for="college-iitd">IIT Delhi</label>
+                </div>
+                <div class="checkbox-item">
+                  <input type="checkbox" id="college-iiit" value="IIIT Hyderabad" class="college-check" />
+                  <label for="college-iiit">IIIT Hyderabad</label>
+                </div>
+                <div class="checkbox-item">
+                  <input type="checkbox" id="college-bits" value="BITS Pilani" class="college-check" />
+                  <label for="college-bits">BITS Pilani</label>
+                </div>
+                <div class="checkbox-item">
+                  <input type="checkbox" id="college-nit" value="NIT Bangalore" class="college-check" />
+                  <label for="college-nit">NIT Bangalore</label>
+                </div>
+                <div class="checkbox-item">
+                  <input type="checkbox" id="college-dtu" value="DTU Delhi" class="college-check" />
+                  <label for="college-dtu">DTU Delhi</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="additionalInfo">Additional Information</label>
+              <textarea id="additionalInfo" placeholder="Any other details candidates should know (benefits, perks, special requirements, etc.)"></textarea>
+            </div>
+          </div>
+
+          <!-- Form Actions -->
+          <div class="form-actions">
+            <button type="button" class="btn ghost" onclick="saveDraft()">💾 Save as Draft</button>
+            <button type="button" class="btn" onclick="previewPost()">👁️ Preview</button>
+            <button type="submit" class="btn success">🚀 Post Now</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Sidebar -->
+      <div class="sidebar">
+        <!-- Progress Tracker -->
+        <div class="sidebar-card">
+          <h4>📋 Completion</h4>
+          <div class="progress-item pending" id="prog-type">
+            <span class="check">○</span>
+            <span>Position Type</span>
+          </div>
+          <div class="progress-item pending" id="prog-basic">
+            <span class="check">○</span>
+            <span>Basic Info</span>
+          </div>
+          <div class="progress-item pending" id="prog-eligibility">
+            <span class="check">○</span>
+            <span>Eligibility</span>
+          </div>
+          <div class="progress-item pending" id="prog-compensation">
+            <span class="check">○</span>
+            <span>Compensation</span>
+          </div>
+          <div class="progress-item pending" id="prog-restrictions">
+            <span class="check">○</span>
+            <span>Restrictions</span>
+          </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="sidebar-card">
+          <h4>📊 Quick Stats</h4>
+          <div style="font-size:13px;line-height:1.8;color:var(--muted)">
+            <p><strong>Type:</strong> <span id="statsType">-</span></p>
+            <p><strong>Openings:</strong> <span id="statsOpenings">-</span></p>
+            <p><strong>Deadline:</strong> <span id="statsDeadline">-</span></p>
+            <p><strong>Skills:</strong> <span id="statsSkills">0</span></p>
+          </div>
+        </div>
+
+        <!-- Drafts -->
+        <div class="sidebar-card">
+          <h4>📝 Drafts</h4>
+          <div id="draftsList" style="font-size:13px">
+            <p class="sub" style="margin:0">No drafts saved</p>
+          </div>
+          <button class="btn ghost" style="width:100%;margin-top:8px" onclick="loadDraft()">Load Draft</button>
+        </div>
+
+        <!-- Tips -->
+        <div class="sidebar-card" style="background:linear-gradient(180deg,#fef3c7,#fef08a);border-left:4px solid var(--warning)">
+          <h4 style="margin-top:0">💡 Tips</h4>
+          <ul style="margin:0;padding-left:18px;font-size:12px;color:#92400e;line-height:1.6">
+            <li>Be specific in your description</li>
+            <li>Clear eligibility helps attract right candidates</li>
+            <li>Set realistic deadlines</li>
+            <li>Mention all benefits</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Preview Modal -->
+  <div id="previewModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Preview Your Posting</h2>
+        <button class="close-btn" onclick="closePreview()">✕</button>
+      </div>
+
+      <div id="previewContent"></div>
+
+      <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:24px;padding-top:20px;border-top:1px solid #eef2f6">
+        <button class="btn ghost" onclick="closePreview()">Back to Edit</button>
+        <button class="btn success" onclick="submitPost()">Post Now</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const skills = [];
+    let drafts = JSON.parse(localStorage.getItem('postingDrafts')) || [];
+
+    // Type hints
+    const typeHints = {
+      'Internship': '3-6 months internship with stipend and mentorship',
+      'Placement': 'Full-time permanent position after graduation',
+      'Hackathon': '24-48 hour competitive coding event',
+      'Workshop': 'Hands-on training session with mentors',
+      'Webinar': 'Online knowledge-sharing session',
+      'Challenge': 'Online competition with prizes'
+    };
+
+    // Initialize
+    document.getElementById('jobForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      submitPost();
+    });
+
+    // College preference toggle
+    document.querySelectorAll('input[name="collegePreference"]').forEach(radio => {
+      radio.addEventListener('change', () => {
+        const selective = document.getElementById('selectiveColleges');
+        selective.style.display = document.getElementById('colleges-selective').checked ? 'block' : 'none';
+      });
+    });
+
+    // Branch select-all
+    document.getElementById('branch-all').addEventListener('change', (e) => {
+      if (e.target.checked) {
+        document.querySelectorAll('.branch-check').forEach(cb => cb.checked = false);
+        e.target.checked = true;
+      }
+    });
+
+    document.querySelectorAll('.branch-check:not(#branch-all)').forEach(cb => {
+      cb.addEventListener('change', () => {
+        document.getElementById('branch-all').checked = false;
+      });
+    });
+
+    function updateTypeHints() {
+      const selected = document.querySelector('input[name="type"]:checked')?.value;
+      const hintDiv = document.getElementById('typeHint');
+      if (selected) {
+        hintDiv.textContent = typeHints[selected];
+        hintDiv.style.display = 'block';
+        updateProgress();
+      }
+    }
+
+    function addSkill() {
+      const input = document.getElementById('skillsInput');
+      const skill = input.value.trim();
+      
+      if (!skill) {
+        showAlert('Please enter a skill', 'error');
+        return;
+      }
+
+      if (skills.includes(skill)) {
+        showAlert('This skill is already added', 'error');
+        return;
+      }
+
+      skills.push(skill);
+      input.value = '';
+      renderSkills();
+      updateProgress();
+    }
+
+    function removeSkill(skill) {
+      skills.splice(skills.indexOf(skill), 1);
+      renderSkills();
+      updateProgress();
+    }
+
+    function renderSkills() {
+      const container = document.getElementById('skillsChips');
+      container.innerHTML = skills.map(skill => `
+        <div class="chip">
+          ${skill}
+          <button type="button" onclick="removeSkill('${skill}')">✕</button>
+        </div>
+      `).join('');
+
+      document.getElementById('statsSkills').textContent = skills.length;
+    }
+
+    function updateProgress() {
+      const checks = {
+        type: !!document.querySelector('input[name="type"]:checked'),
+        basic: !!document.getElementById('title').value && !!document.getElementById('description').value && !!document.getElementById('location').value && !!document.getElementById('duration').value,
+        eligibility: document.querySelectorAll('.branch-check:checked').length > 0,
+        compensation: !!document.getElementById('openings').value && !!document.getElementById('deadline').value,
+        restrictions: true
+      };
+
+      Object.keys(checks).forEach(key => {
+        const elem = document.getElementById(`prog-${key}`);
+        if (checks[key]) {
+          elem.classList.remove('pending');
+          elem.classList.add('complete');
+          elem.querySelector('.check').textContent = '✓';
+        } else {
+          elem.classList.remove('complete');
+          elem.classList.add('pending');
+          elem.querySelector('.check').textContent = '○';
+        }
+      });
+
+      // Update stats
+      const type = document.querySelector('input[name="type"]:checked')?.value || '-';
+      document.getElementById('statsType').textContent = type;
+      document.getElementById('statsOpenings').textContent = document.getElementById('openings').value || '-';
+      
+      const deadline = document.getElementById('deadline').value;
+      if (deadline) {
+        const date = new Date(deadline);
+        document.getElementById('statsDeadline').textContent = date.toLocaleDateString();
+      }
+    }
+
+    // Add event listeners for progress tracking
+    document.getElementById('title').addEventListener('input', updateProgress);
+    document.getElementById('description').addEventListener('input', updateProgress);
+    document.getElementById('location').addEventListener('input', updateProgress);
+    document.getElementById('duration').addEventListener('input', updateProgress);
+    document.getElementById('openings').addEventListener('input', updateProgress);
+    document.getElementById('deadline').addEventListener('input', updateProgress);
+    document.querySelectorAll('.branch-check').forEach(cb => cb.addEventListener('change', updateProgress));
+
+    function saveDraft() {
+      const formData = getFormData();
+      const draftName = formData.title || 'Untitled Draft';
+      
+      const draft = {
+        id: Date.now(),
+        name: draftName,
+        data: formData,
+        savedAt: new Date().toLocaleString()
+      };
+
+      drafts.unshift(draft);
+      localStorage.setItem('postingDrafts', JSON.stringify(drafts));
+      showAlert('✓ Draft saved successfully!', 'success');
+      renderDrafts();
+    }
+
+    function renderDrafts() {
+      const list = document.getElementById('draftsList');
+      if (drafts.length === 0) {
+        list.innerHTML = '<p class="sub" style="margin:0">No drafts saved</p>';
+        return;
+      }
+
+      list.innerHTML = drafts.slice(0, 3).map(draft => `
+        <div style="margin-bottom:8px;padding:8px;background:rgba(255,255,255,0.5);border-radius:4px">
+          <div style="font-weight:600;font-size:13px">${draft.name}</div>
+          <div style="font-size:11px;color:var(--muted)">${draft.savedAt}</div>
+          <button type="button" class="btn ghost" style="width:100%;margin-top:4px;padding:4px;font-size:11px" onclick="loadDraftById(${draft.id})">Load</button>
+        </div>
+      `).join('');
+    }
+
+    function loadDraftById(draftId) {
+      const draft = drafts.find(d => d.id === draftId);
+      if (!draft) return;
+
+      loadFormData(draft.data);
+      showAlert('✓ Draft loaded!', 'success');
+      renderSkills();
+      updateProgress();
+    }
+
+    function loadDraft() {
+      if (drafts.length === 0) {
+        showAlert('No drafts available', 'error');
+        return;
+      }
+
+      const draftId = drafts[0].id;
+      loadDraftById(draftId);
+    }
+
+    function getFormData() {
+      const branches = Array.from(document.querySelectorAll('.branch-check:checked')).map(cb => cb.value);
+      const colleges = Array.from(document.querySelectorAll('.college-check:checked')).map(cb => cb.value);
+
+      return {
+        type: document.querySelector('input[name="type"]:checked')?.value || '',
+        title: document.getElementById('title').value,
+        description: document.getElementById('description').value,
+        location: document.getElementById('location').value,
+        duration: document.getElementById('duration').value,
+        branches: branches,
+        cgpaCutoff: document.getElementById('cgpaCutoff').value,
+        batch: document.getElementById('batch').value,
+        skills: [...skills],
+        packageStipend: document.getElementById('packageStipend').value,
+        openings: document.getElementById('openings').value,
+        deadline: document.getElementById('deadline').value,
+        collegePreference: document.querySelector('input[name="collegePreference"]:checked')?.value || 'all',
+        colleges: colleges,
+        additionalInfo: document.getElementById('additionalInfo').value
+      };
+    }
+
+    function loadFormData(data) {
+      if (data.type) {
+        document.getElementById(`type-${data.type.toLowerCase()}`).checked = true;
+      }
+      document.getElementById('title').value = data.title || '';
+      document.getElementById('description').value = data.description || '';
+      document.getElementById('location').value = data.location || '';
+      document.getElementById('duration').value = data.duration || '';
+      document.getElementById('cgpaCutoff').value = data.cgpaCutoff || '';
+      document.getElementById('batch').value = data.batch || '';
+      document.getElementById('packageStipend').value = data.packageStipend || '';
+      document.getElementById('openings').value = data.openings || '';
+      document.getElementById('deadline').value = data.deadline || '';
+      document.getElementById('additionalInfo').value = data.additionalInfo || '';
+
+      // Load branches
+      document.querySelectorAll('.branch-check').forEach(cb => cb.checked = false);
+      data.branches?.forEach(branch => {
+        const cb = document.getElementById(`branch-${branch.toLowerCase()}`);
+        if (cb) cb.checked = true;
+      });
+
+      // Load colleges
+      document.querySelectorAll('.college-check').forEach(cb => cb.checked = false);
+      data.colleges?.forEach(college => {
+        const cb = Array.from(document.querySelectorAll('.college-check')).find(c => c.value === college);
+        if (cb) cb.checked = true;
+      });
+
+      if (data.collegePreference === 'selective') {
+        document.getElementById('colleges-selective').checked = true;
+        document.getElementById('selectiveColleges').style.display = 'block';
+      }
+
+      // Load skills
+      skills.length = 0;
+      data.skills?.forEach(skill => skills.push(skill));
+    }
+
+    function previewPost() {
+      const data = getFormData();
+
+      if (!data.type || !data.title || !data.description || !data.location || !data.duration || !data.openings || !data.deadline) {
+        showAlert('Please fill in all required fields', 'error');
+        return;
+      }
+
+      const branchText = data.branches.includes('All') ? 'All Branches' : data.branches.join(', ');
+      const collegeText = data.collegePreference === 'selective' ? data.colleges.join(', ') : 'All Colleges';
+
+      document.getElementById('previewContent').innerHTML = `
+        <div class="preview-section">
+          <h4>Position Type</h4>
+          <div class="preview-value"><strong>${data.type}</strong></div>
+        </div>
+
+        <div class="preview-section">
+          <h4>Title</h4>
+          <div class="preview-value">${data.title}</div>
+        </div>
+
+        <div class="preview-section">
+          <h4>Description</h4>
+          <div class="preview-value" style="white-space:pre-wrap">${data.description}</div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="preview-section">
+            <h4>Location</h4>
+            <div class="preview-value">${data.location}</div>
+          </div>
+          <div class="preview-section">
+            <h4>Duration</h4>
+            <div class="preview-value">${data.duration}</div>
+          </div>
+        </div>
+
+        <div class="preview-section">
+          <h4>Eligibility</h4>
+          <div class="preview-value">
+            <strong>Branches:</strong> ${branchText}<br/>
+            ${data.cgpaCutoff ? `<strong>Min CGPA:</strong> ${data.cgpaCutoff}<br/>` : ''}
+            ${data.batch ? `<strong>Batch:</strong> ${data.batch}<br/>` : ''}
+            ${data.skills.length > 0 ? `<strong>Required Skills:</strong> ${data.skills.join(', ')}<br/>` : ''}
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="preview-section">
+            <h4>Openings</h4>
+            <div class="preview-value">${data.openings}</div>
+          </div>
+          <div class="preview-section">
+            <h4>Deadline</h4>
+            <div class="preview-value">${new Date(data.deadline).toLocaleString()}</div>
+          </div>
+        </div>
+
+        ${data.packageStipend ? `
+          <div class="preview-section">
+            <h4>Package/Stipend</h4>
+            <div class="preview-value">${data.packageStipend}</div>
+          </div>
+        ` : ''}
+
+        <div class="preview-section">
+          <h4>Colleges</h4>
+          <div class="preview-value">${collegeText}</div>
+        </div>
+
+        ${data.additionalInfo ? `
+          <div class="preview-section">
+            <h4>Additional Information</h4>
+            <div class="preview-value" style="white-space:pre-wrap">${data.additionalInfo}</div>
+          </div>
+        ` : ''}
+      `;
+
+      document.getElementById('previewModal').classList.add('show');
+    }
+
+    function closePreview() {
+      document.getElementById('previewModal').classList.remove('show');
+    }
+
+    function submitPost() {
+      const data = getFormData();
+
+      const posting = {
+        id: Date.now(),
+        ...data,
+        postedAt: new Date().toLocaleString(),
+        status: 'Active'
+      };
+
+      let postings = JSON.parse(localStorage.getItem('postings')) || [];
+      postings.unshift(posting);
+      localStorage.setItem('postings', JSON.stringify(postings));
+
+      // Remove from drafts if it was a draft
+      drafts = [];
+      localStorage.setItem('postingDrafts', JSON.stringify(drafts));
+
+      showAlert('✓ Posting published successfully! Redirecting...', 'success');
+      setTimeout(() => {
+        window.location.href = 'manage_jobs.html';
+      }, 2000);
+    }
+
+    function showAlert(message, type) {
+      const alert = document.getElementById('alert');
+      alert.className = `alert show ${type}`;
+      alert.textContent = message;
+
+      setTimeout(() => {
+        alert.classList.remove('show');
+      }, 4000);
+    }
+
+    // Load drafts on page load
+    window.addEventListener('load', () => {
+      renderDrafts();
+      updateTypeHints();
+      updateProgress();
+    });
+
+    console.log('Post Job/Event Page Loaded');
+  </script>
+</body>
+</html>
